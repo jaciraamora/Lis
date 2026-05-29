@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Painel Admin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#f0f0f0;
+padding:20px;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+margin-bottom:30px;
+font-size:32px;
+color:#1f2d45;
+}
+
+.stats{
+display:flex;
+gap:15px;
+margin-bottom:25px;
+}
+
+.card{
+flex:1;
+background:#fff;
+padding:20px;
+border-radius:18px;
+text-align:center;
+}
+
+.card h2{
+font-size:35px;
+margin-bottom:8px;
+color:#0090ad;
+}
+
+.card p{
+font-size:16px;
+color:#666;
+}
+
+.lista{
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+.item{
+background:#fff;
+padding:20px;
+border-radius:18px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.nome{
+font-size:18px;
+font-weight:600;
+color:#222;
+}
+
+.info{
+font-size:15px;
+color:#666;
+margin-top:5px;
+}
+
+.status{
+font-weight:700;
+font-size:16px;
+}
+
+.sim{
+color:green;
+}
+
+.nao{
+color:red;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Lista de Confirmações</h1>
+
+<div class="stats">
+
+<div class="card">
+<h2 id="totalSim">0</h2>
+<p>Confirmados</p>
+</div>
+
+<div class="card">
+<h2 id="totalNao">0</h2>
+<p>Não irão</p>
+</div>
+
+<div class="card">
+<h2 id="total">0</h2>
+<p>Total</p>
+</div>
+
+</div>
+
+<div class="lista" id="lista"></div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getDatabase,
+ref,
+onValue
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyAsSjgshsBDhIKFJy1Zmncp9VW-512o0u0",
+authDomain: "evento-rsvp.firebaseapp.com",
+databaseURL: "https://evento-rsvp-default-rtdb.firebaseio.com",
+projectId: "evento-rsvp",
+storageBucket: "evento-rsvp.firebasestorage.app",
+messagingSenderId: "576746668608",
+appId: "1:576746668608:web:e5d2171aa65c3cddec95a5"
+};
+
+const app = initializeApp(firebaseConfig);
+
+const db = getDatabase(app);
+
+const lista = document.getElementById("lista");
+
+const totalSim = document.getElementById("totalSim");
+
+const totalNao = document.getElementById("totalNao");
+
+const total = document.getElementById("total");
+
+onValue(ref(db, 'confirmacoes'), (snapshot) => {
+
+lista.innerHTML = "";
+
+let sim = 0;
+let nao = 0;
+let totalGeral = 0;
+
+snapshot.forEach((childSnapshot) => {
+
+const dados = childSnapshot.val();
+
+totalGeral++;
+
+if(dados.presenca === "Sim"){
+sim++;
+}else{
+nao++;
+}
+
+lista.innerHTML += `
+
+<div class="item">
+
+<div>
+
+<div class="nome">
+${dados.nome}
+</div>
+
+<div class="info">
+Grupo: ${dados.grupo}
+</div>
+
+</div>
+
+<div class="status ${dados.presenca === "Sim" ? "sim" : "nao"}">
+${dados.presenca}
+</div>
+
+</div>
+
+`;
+
+});
+
+totalSim.innerHTML = sim;
+
+totalNao.innerHTML = nao;
+
+total.innerHTML = totalGeral;
+
+});
+
+</script>
+
+</body>
+</html>
